@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IDEPE 2024: O Desempenho dos Municípios de Pernambuco</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --laranja-jamildo: #f83d03;
+            --azul-marinho-jamildo: #024796;
+            --azul-escuro-bg: #012a5a;
+        }
+        
+        .main-container {
+            width: 100%;
+            max-width: 600px;
+            height: 600px;
+            background-color: var(--azul-escuro-bg);
+            background-image: linear-gradient(145deg, var(--azul-escuro-bg) 0%, #033a7e 100%);
+        }
+
+        .filter-btn.active {
+            background-color: var(--laranja-jamildo);
+            color: white;
+            font-weight: 700;
+            border-color: var(--laranja-jamildo);
+            box-shadow: 0 4px 14px 0 rgba(248, 61, 3, 0.39);
+        }
+
+        .table-container::-webkit-scrollbar { width: 6px; }
+        .table-container::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 3px; }
+        .table-container::-webkit-scrollbar-thumb { background: var(--laranja-jamildo); border-radius: 3px; }
+        
+        .score-badge { transition: background-color 0.3s ease; }
+        .score-7 { background-color: #059669; } /* Emerald 600 */
+        .score-6 { background-color: #16a34a; } /* Green 600 */
+        .score-5 { background-color: #f59e0b; } /* Amber 500 */
+        .score-4 { background-color: #f97316; } /* Orange 500 */
+        .score-low { background-color: #dc2626; } /* Red 600 */
+        
+        .performance-bar { transition: width 0.5s cubic-bezier(0.25, 1, 0.5, 1); }
+    </style>
+</head>
+<body class="bg-gray-900 flex items-center justify-center min-h-screen p-2">
+
+    <div class="main-container rounded-lg shadow-2xl flex flex-col overflow-hidden text-white">
+        
+        <!-- Cabeçalho -->
+        <header class="p-4 border-b border-white/10 flex-shrink-0">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h1 class="text-2xl font-extrabold">Painel IDEPE 2024</h1>
+                    <p class="text-sm text-blue-200">Desempenho da Educação em Pernambuco</p>
+                </div>
+                <a href="https://jamildo.com.br" target="_blank">
+                     <img src="https://jamildo.com/media/uploads/brancologojamildo_6xe6mA0.png" alt="Logo Jamildo" class="h-8" onerror="this.onerror=null; this.src='https://placehold.co/100x32/024796/FFFFFF?text=Jamildo';">
+                </a>
+            </div>
+            <!-- Cards de Destaque -->
+            <div class="grid grid-cols-3 gap-2 mt-3 text-xs">
+                <div class="bg-black/20 rounded p-2">
+                    <p class="font-bold text-orange-400">Destaque Geral</p>
+                    <p class="font-semibold truncate">Panelas (5º: 8,47)</p>
+                </div>
+                <div class="bg-black/20 rounded p-2">
+                    <p class="font-bold text-orange-400">Maiores Cidades</p>
+                    <p class="font-semibold truncate">Petrolina (5º: 5,85)</p>
+                </div>
+                <div class="bg-black/20 rounded p-2">
+                    <p class="font-bold text-orange-400">Destaque RMR</p>
+                    <p class="font-semibold truncate">Itapissuma (5º: 6,92)</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Controles -->
+        <div class="p-4 flex-shrink-0 space-y-3">
+            <div class="grid grid-cols-3 gap-2">
+                <button data-group="all" class="group-btn filter-btn active text-xs font-semibold py-1.5 rounded-md">Todos</button>
+                <button data-group="colegios" class="group-btn filter-btn text-xs font-semibold py-1.5 rounded-md">Maiores Colégios</button>
+                <button data-group="rmr" class="group-btn filter-btn text-xs font-semibold py-1.5 rounded-md">RMR</button>
+            </div>
+             <div class="flex gap-2">
+                 <div class="grid grid-cols-2 gap-2 flex-1">
+                    <button data-year="5" class="year-btn filter-btn active text-sm font-semibold py-2 rounded-md">5º Ano</button>
+                    <button data-year="9" class="year-btn filter-btn text-sm font-semibold py-2 rounded-md">9º Ano</button>
+                 </div>
+                <input type="search" id="search-input" placeholder="Buscar..." class="w-2/5 bg-black/20 border border-white/20 rounded-md py-2 px-3 text-sm placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-orange-500">
+            </div>
+        </div>
+
+        <!-- Tabela -->
+        <main class="flex-1 overflow-hidden px-4 pb-4">
+            <div class="h-full bg-black/20 rounded-md overflow-hidden">
+                <div class="table-container h-full overflow-y-auto">
+                    <table class="w-full text-sm">
+                        <thead class="sticky top-0 bg-gray-900/50 backdrop-blur-sm">
+                            <tr>
+                                <th class="px-2 py-2 text-left font-semibold w-12">#</th>
+                                <th class="px-2 py-2 text-left font-semibold">Município</th>
+                                <th class="px-2 py-2 text-center font-semibold">Nota</th>
+                                <th class="px-2 py-2 text-left font-semibold">Desempenho</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <!-- Linhas inseridas via JS -->
+                        </tbody>
+                    </table>
+                     <p id="no-results" class="text-center text-blue-200 mt-8 hidden">Nenhum município encontrado.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- BANCO DE DADOS ---
+        const allData = { 'Panelas': { 'ano5': 8.47, 'ano9': 6.44 }, 'Custódia': { 'ano5': 8.39, 'ano9': 6.55 }, 'Carnaubeira da Penha': { 'ano5': 8.25, 'ano9': 7.17 }, 'Solidão': { 'ano5': 7.94, 'ano9': 5.98 }, 'Quixaba': { 'ano5': 7.89, 'ano9': 6.06 }, 'Machados': { 'ano5': 7.77, 'ano9': 7.37 }, 'Rio Formoso': { 'ano5': 7.71, 'ano9': 5.36 }, 'Barra de Guabiraba': { 'ano5': 7.59, 'ano9': 6.48 }, 'Casinhas': { 'ano5': 7.59, 'ano9': 5.13 }, 'Betânia': { 'ano5': 7.49, 'ano9': 5.65 }, 'Orobó': { 'ano5': 7.29, 'ano9': 5.81 }, 'Brejinho': { 'ano5': 7.26, 'ano9': 4.63 }, 'Carnaíba': { 'ano5': 7.26, 'ano9': 6.06 }, 'Calumbi': { 'ano5': 7.16, 'ano9': 4.41 }, 'Iguaracy': { 'ano5': 7.16, 'ano9': 6.74 }, 'Lagoa Grande': { 'ano5': 7.13, 'ano9': 4.12 }, 'Saloá': { 'ano5': 7.11, 'ano9': 4.93 }, 'Itapetim': { 'ano5': 7.05, 'ano9': 5.37 }, 'Flores': { 'ano5': 6.98, 'ano9': 5.32 }, 'Triunfo': { 'ano5': 6.97, 'ano9': 5.47 }, 'Bonito': { 'ano5': 6.95, 'ano9': 3.97 }, 'Itapissuma': { 'ano5': 6.92, 'ano9': 5.87 }, 'Serra Talhada': { 'ano5': 6.82, 'ano9': 4.97 }, 'Dormentes': { 'ano5': 6.8, 'ano9': 5.19 }, 'Cupira': { 'ano5': 6.72, 'ano9': 5.38 }, 'Tuparetama': { 'ano5': 6.69, 'ano9': 4.19 }, 'Vertente do Lério': { 'ano5': 6.67, 'ano9': 5.0 }, 'Belém de Maria': { 'ano5': 6.68, 'ano9': 6.15 }, 'Afogados da Ingazeira': { 'ano5': 6.65, 'ano9': 5.2 }, 'Afrânio': { 'ano5': 6.6, 'ano9': 4.44 }, 'Salgadinho': { 'ano5': 6.59, 'ano9': 5.7 }, 'São José do Egito': { 'ano5': 6.54, 'ano9': 5.13 }, 'Xexéu': { 'ano5': 6.45, 'ano9': 4.0 }, 'Glória do Goitá': { 'ano5': 6.4, 'ano9': 5.1 }, 'Bom Jardim': { 'ano5': 6.38, 'ano9': 5.38 }, 'Ingazeira': { 'ano5': 6.34, 'ano9': 5.23 }, 'São Bento do Una': { 'ano5': 6.34, 'ano9': 5.09 }, 'Salgueiro': { 'ano5': 6.33, 'ano9': 4.64 }, 'Sirinhaém': { 'ano5': 6.33, 'ano9': 4.97 }, 'Cumaru': { 'ano5': 6.33, 'ano9': 4.78 }, 'Passira': { 'ano5': 6.28, 'ano9': 5.23 }, 'Jucati': { 'ano5': 6.24, 'ano9': 4.43 }, 'Camocim de São Félix': { 'ano5': 6.22, 'ano9': 4.93 }, 'Tabira': { 'ano5': 6.22, 'ano9': 4.8 }, 'Jaqueira': { 'ano5': 6.21, 'ano9': 4.97 }, 'Lagoa do Ouro': { 'ano5': 6.19, 'ano9': 5.2 }, 'Ipubi': { 'ano5': 6.14, 'ano9': 4.43 }, 'Terezinha': { 'ano5': 6.13, 'ano9': 4.97 }, 'Exu': { 'ano5': 6.12, 'ano9': 4.67 }, 'Santa Cruz da Baixa Verde': { 'ano5': 6.12, 'ano9': 4.38 }, 'Maraial': { 'ano5': 6.1, 'ano9': 4.59 }, 'Lagoa do Carro': { 'ano5': 6.08, 'ano9': 4.41 }, 'Saíre': { 'ano5': 6.06, 'ano9': 5.69 }, 'Itacuruba': { 'ano5': 6.05, 'ano9': 5.18 }, 'Feira Nova': { 'ano5': 6.05, 'ano9': 5.21 }, 'São José do Belmonte': { 'ano5': 6.03, 'ano9': 4.42 }, 'Tracunhaém': { 'ano5': 6.01, 'ano9': 3.99 }, 'Santa Terezinha': { 'ano5': 6.01, 'ano9': 4.22 }, 'Paranatama': { 'ano5': 5.99, 'ano9': 4.6 }, 'Lagoa dos Gatos': { 'ano5': 5.98, 'ano9': 6.27 }, 'Inajá': { 'ano5': 5.98, 'ano9': 5.63 }, 'Venturosa': { 'ano5': 5.98, 'ano9': 4.91 }, 'Canhotinho': { 'ano5': 5.95, 'ano9': 4.73 }, 'Carpina': { 'ano5': 5.95, 'ano9': 4.3 }, 'Petrolândia': { 'ano5': 5.95, 'ano9': 4.48 }, 'Ipojuca': { 'ano5': 5.91, 'ano9': 4.39 }, 'Cabrobó': { 'ano5': 5.91, 'ano9': 4.85 }, 'Arcoverde': { 'ano5': 5.89, 'ano9': 4.81 }, 'João Alfredo': { 'ano5': 5.88, 'ano9': 4.76 }, 'Quipapá': { 'ano5': 5.87, 'ano9': 4.1 }, 'Capoeiras': { 'ano5': 5.86, 'ano9': 4.9 }, 'Mirandiba': { 'ano5': 5.86, 'ano9': 4.16 }, 'Tamandaré': { 'ano5': 5.86, 'ano9': 4.73 }, 'Limoeiro': { 'ano5': 5.86, 'ano9': 4.96 }, 'Igarassu': { 'ano5': 5.85, 'ano9': 4.68 }, 'Tacaratu': { 'ano5': 5.85, 'ano9': 4.65 }, 'Petrolina': { 'ano5': 5.85, 'ano9': 4.92 }, 'Jupi': { 'ano5': 5.84, 'ano9': 4.7 }, 'Gameleira': { 'ano5': 5.84, 'ano9': 4.55 }, 'Granito': { 'ano5': 5.82, 'ano9': 5.3 }, 'Pesqueira': { 'ano5': 5.82, 'ano9': 4.61 }, 'Olinda': { 'ano5': 5.8, 'ano9': 4.59 }, 'Timbaúba': { 'ano5': 5.8, 'ano9': 5.1 }, 'Vertentes': { 'ano5': 5.8, 'ano9': 4.63 }, 'Garanhuns': { 'ano5': 5.76, 'ano9': 4.62 }, 'Camutanga': { 'ano5': 5.76, 'ano9': 4.02 }, 'Paudalho': { 'ano5': 5.75, 'ano9': 4.68 }, 'Água Preta': { 'ano5': 5.74, 'ano9': 4.21 }, 'Sanharó': { 'ano5': 5.74, 'ano9': 4.15 }, 'Cachoeirinha': { 'ano5': 5.73, 'ano9': null }, 'São Joaquim do Monte': { 'ano5': 5.73, 'ano9': 4.04 }, 'Trindade': { 'ano5': 5.73, 'ano9': 4.8 }, 'Recife': { 'ano5': 5.71, 'ano9': 4.7 }, 'Tupanatinga': { 'ano5': 5.71, 'ano9': 4.48 }, 'Angelim': { 'ano5': 5.67, 'ano9': 4.09 }, 'Poção': { 'ano5': 5.67, 'ano9': 4.71 }, 'Altinho': { 'ano5': 5.65, 'ano9': 4.56 }, 'Macaparana': { 'ano5': 5.66, 'ano9': 4.36 }, 'Santa Cruz': { 'ano5': 5.66, 'ano9': 4.13 }, 'Santa Maria da Boa Vista': { 'ano5': 5.66, 'ano9': 3.96 }, 'Camaragibe': { 'ano5': 5.64, 'ano9': 4.57 }, 'Palmares': { 'ano5': 5.64, 'ano9': 4.43 }, 'Sertânia': { 'ano5': 5.64, 'ano9': 4.34 }, 'Taquaritinga do Norte': { 'ano5': 5.6, 'ano9': 4.1 }, 'Serrita': { 'ano5': 5.6, 'ano9': 4.54 }, 'Bom Conselho': { 'ano5': 5.59, 'ano9': 4.15 }, 'Buenos Aires': { 'ano5': 5.59, 'ano9': 3.81 }, 'Águas Belas': { 'ano5': 5.57, 'ano9': null }, 'Ferreiros': { 'ano5': 5.57, 'ano9': 4.19 }, 'Buíque': { 'ano5': 5.57, 'ano9': 4.1 }, 'Santa Cruz do Capibaribe': { 'ano5': 5.56, 'ano9': 4.62 }, 'Jataúba': { 'ano5': 5.54, 'ano9': 4.59 }, 'Caetés': { 'ano5': 5.54, 'ano9': 4.84 }, 'São Benedito do Sul': { 'ano5': 5.54, 'ano9': 4.86 }, 'Agrestina': { 'ano5': 5.53, 'ano9': 4.85 }, 'Caruaru': { 'ano5': 5.53, 'ano9': 4.91 }, 'Cortês': { 'ano5': 5.5, 'ano9': 3.93 }, 'Jaboatão dos Guararapes': { 'ano5': 5.5, 'ano9': 4.4 }, 'Brejão': { 'ano5': 5.49, 'ano9': 4.18 }, 'Bezerros': { 'ano5': 5.49, 'ano9': 4.43 }, 'Paulista': { 'ano5': 5.49, 'ano9': 4.29 }, 'Ibimirim': { 'ano5': 5.47, 'ano9': 4.07 }, 'Parnamirim': { 'ano5': 5.46, 'ano9': 3.83 }, 'Santa Maria do Cambucá': { 'ano5': 5.46, 'ano9': 3.54 }, 'Jatobá': { 'ano5': 5.45, 'ano9': 4.34 }, 'Riacho das Almas': { 'ano5': 5.44, 'ano9': 4.46 }, 'Cedro': { 'ano5': 5.43, 'ano9': 3.86 }, 'Araripina': { 'ano5': 5.43, 'ano9': 4.05 }, 'Ilha de Itamaracá': { 'ano5': 5.42, 'ano9': null }, 'São João': { 'ano5': 5.42, 'ano9': 4.64 }, 'Iati': { 'ano5': 5.4, 'ano9': 4.67 }, 'Chã Grande': { 'ano5': 5.38, 'ano9': 4.06 }, 'Calçado': { 'ano5': 5.37, 'ano9': 4.83 }, 'Primavera': { 'ano5': 5.37, 'ano9': 4.37 }, 'Pedra': { 'ano5': 5.37, 'ano9': 4.3 }, 'Amaraji': { 'ano5': 5.36, 'ano9': 3.66 }, 'Barreiros': { 'ano5': 5.36, 'ano9': 4.33 }, 'Joaquim Nabuco': { 'ano5': 5.36, 'ano9': 4.05 }, 'Ibirajuba': { 'ano5': 5.34, 'ano9': 4.85 }, 'Cabo de Santo Agostinho': { 'ano5': 5.34, 'ano9': 4.27 }, 'Nazaré da Mata': { 'ano5': 5.3, 'ano9': 3.9 }, 'Chã de Alegria': { 'ano5': 5.29, 'ano9': 4.13 }, 'Jurema': { 'ano5': 5.28, 'ano9': 4.69 }, 'Pombos': { 'ano5': 5.27, 'ano9': 3.41 }, 'Vitória de Santo Antão': { 'ano5': 5.27, 'ano9': 4.2 }, 'Abreu e Lima': { 'ano5': 5.26, 'ano9': null }, 'Lajedo': { 'ano5': 5.26, 'ano9': 4.66 }, 'Alagoinha': { 'ano5': 5.24, 'ano9': 4.75 }, 'Lagoa de Itaenga': { 'ano5': 5.23, 'ano9': 3.63 }, 'Correntes': { 'ano5': 5.22, 'ano9': 4.28 }, 'Surubim': { 'ano5': 5.21, 'ano9': 4.45 }, 'Vicência': { 'ano5': 5.19, 'ano9': 3.94 }, 'São Lourenço da Mata': { 'ano5': 5.19, 'ano9': 3.99 }, 'Moreno': { 'ano5': 5.18, 'ano9': 3.94 }, 'Itaíba': { 'ano5': 5.18, 'ano9': 4.43 }, 'Verdejante': { 'ano5': 5.17, 'ano9': 4.7 }, 'São Vicente Ferrer': { 'ano5': 5.16, 'ano9': 4.1 }, 'São Caetano': { 'ano5': 5.12, 'ano9': 4.34 }, 'Palmeirina': { 'ano5': 5.08, 'ano9': 4.5 }, 'Santa Filomena': { 'ano5': 5.05, 'ano9': 3.68 }, 'Toritama': { 'ano5': 5.04, 'ano9': 3.91 }, 'Condado': { 'ano5': 5.02, 'ano9': 3.93 }, 'Gravatá': { 'ano5': 4.98, 'ano9': 4.33 }, 'Manari': { 'ano5': 4.97, 'ano9': 4.09 }, 'Araçoiaba': { 'ano5': 4.95, 'ano9': 3.93 }, 'Ribeirão': { 'ano5': 4.92, 'ano9': 4.59 }, 'Frei Miguelinho': { 'ano5': 4.91, 'ano9': 4.71 }, 'Catende': { 'ano5': 4.86, 'ano9': 3.38 }, 'Escada': { 'ano5': 4.84, 'ano9': 3.78 }, 'Belém do São Francisco': { 'ano5': 4.81, 'ano9': 4.07 }, 'Brejo da Madre de Deus': { 'ano5': 4.8, 'ano9': 3.91 }, 'Tacaimbó': { 'ano5': 4.79, 'ano9': 4.61 }, 'Goiana': { 'ano5': 4.67, 'ano9': 3.47 }, 'Bodocó': { 'ano5': 4.66, 'ano9': 3.61 }, 'Itaquitinga': { 'ano5': 4.57, 'ano9': 2.95 }, 'Ouricuri': { 'ano5': 4.55, 'ano9': 3.55 }, 'Belo Jardim': { 'ano5': 4.52, 'ano9': 4.52 }, 'São José da Coroa Grande': { 'ano5': 4.42, 'ano9': 4.26 }, 'Aliança': { 'ano5': 4.41, 'ano9': 3.86 }, 'Itambé': { 'ano5': 4.07, 'ano9': 3.15 }, 'Terra Nova': { 'ano5': 6.15, 'ano9': 5.82 }, 'Moreilândia': { 'ano5': 5.12, 'ano9': 3.64 }, 'Floresta': { 'ano5': 5.12, 'ano9': 4.33 }, 'Orocó': { 'ano5': null, 'ano9': 3.90 },
+        };
+        const maioresColegios = ['Petrolina', 'Olinda', 'Garanhuns', 'Recife', 'Camaragibe', 'Caruaru', 'Jaboatão dos Guararapes', 'Paulista', 'Cabo de Santo Agostinho', 'Vitória de Santo Antão'];
+        const regiaoMetropolitana = ['Itapissuma', 'Ipojuca', 'Igarassu', 'Olinda', 'Recife', 'Camaragibe', 'Jaboatão dos Guararapes', 'Paulista', 'Ilha de Itamaracá', 'Cabo de Santo Agostinho', 'Abreu e Lima', 'São Lourenço da Mata', 'Moreno', 'Araçoiaba'];
+
+        // --- ESTADO DA APLICAÇÃO ---
+        let currentYear = '5';
+        let currentGroup = 'all';
+        let searchTerm = '';
+
+        // --- ELEMENTOS DO DOM ---
+        const tableBody = document.getElementById('table-body');
+        const searchInput = document.getElementById('search-input');
+        const noResults = document.getElementById('no-results');
+        const yearButtons = document.querySelectorAll('.year-btn');
+        const groupButtons = document.querySelectorAll('.group-btn');
+
+        const trophyIcon = (color) => `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="${color}" stroke="white" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.87 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.13 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`;
+
+        const getColorByScore = (score) => {
+            if (score === null || score === undefined) return 'score-low';
+            if (score >= 7) return 'score-7';
+            if (score >= 6) return 'score-6';
+            if (score >= 5) return 'score-5';
+            if (score >= 4) return 'score-4';
+            return 'score-low';
+        };
+        
+        const renderTable = () => {
+            let citiesToRender = Object.entries(allData);
+            if (currentGroup === 'colegios') {
+                citiesToRender = citiesToRender.filter(([name]) => maioresColegios.includes(name));
+            } else if (currentGroup === 'rmr') {
+                citiesToRender = citiesToRender.filter(([name]) => regiaoMetropolitana.includes(name));
+            }
+
+            const gradeKey = currentYear === '5' ? 'ano5' : 'ano9';
+            
+            const filteredData = citiesToRender
+                .map(([name, grades]) => ({ name, grade: grades[gradeKey] }))
+                .filter(city => city.grade !== null && city.grade !== undefined && city.name.toLowerCase().includes(searchTerm))
+                .sort((a, b) => b.grade - a.grade);
+
+            tableBody.innerHTML = '';
+            
+            if (filteredData.length === 0) {
+                noResults.classList.remove('hidden');
+            } else {
+                noResults.classList.add('hidden');
+            }
+
+            filteredData.forEach((city, index) => {
+                const rank = index + 1;
+                const percentage = (city.grade / 10) * 100;
+                const colorClass = getColorByScore(city.grade);
+                
+                let rankDisplay = `<span class="font-semibold text-blue-200">${rank}º</span>`;
+                if (searchTerm === '' && index < 3) {
+                    const trophyColor = index === 0 ? '#fde047' : index === 1 ? '#e5e7eb' : '#f97316';
+                    rankDisplay = trophyIcon(trophyColor);
+                }
+
+                const row = `
+                    <tr class="border-b border-white/5 hover:bg-white/10">
+                        <td class="px-2 py-2 text-center">${rankDisplay}</td>
+                        <td class="px-2 py-2 font-semibold truncate">${city.name}</td>
+                        <td class="px-2 py-2 text-center">
+                            <span class="score-badge ${colorClass} px-2 py-0.5 rounded-full text-xs font-bold">${city.grade.toFixed(2).replace('.',',')}</span>
+                        </td>
+                        <td class="px-2 py-2">
+                           <div class="h-2.5 bg-black/30 rounded-full overflow-hidden">
+                                <div class="performance-bar h-full ${colorClass}" style="width: ${percentage}%;"></div>
+                           </div>
+                        </td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        };
+
+        // --- Event Listeners ---
+        yearButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                currentYear = button.dataset.year;
+                yearButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                renderTable();
+            });
+        });
+
+        groupButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                currentGroup = button.dataset.group;
+                groupButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                renderTable();
+            });
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            searchTerm = e.target.value.toLowerCase();
+            renderTable();
+        });
+
+        // --- Initial Render ---
+        document.addEventListener('DOMContentLoaded', renderTable);
+    </script>
+</body>
+</html>
+
